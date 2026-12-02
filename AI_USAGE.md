@@ -66,15 +66,28 @@ This file tracks AI-assisted engineering work for **My Circle** chronologically,
 - **Unverified / Environment Blockers:**
   - External PostgreSQL (`psql` / `postgres` / `docker`) is not installed in this environment, so `npm run db:migrate` against an external PostgreSQL daemon and interactive browser end-to-end flows against a running Postgres server remain to be verified in a PostgreSQL-enabled environment.
 
-### 5. Follow-up: Git Repository Initialization & Push (15:47 IST)
+### 5. Follow-up: Git Repository Initialization & Push (15:47–15:48 IST)
 
 - **User Follow-up Prompt:** `push into my git rep ---https://github.com/ramanjaglan2006-crypto/my-circle.git`
-- **Actions:** Inspected git configuration and remote (`git ls-remote`), verified `.gitignore` excludes `node_modules/`, `.next/`, `.env*`, `*.log`, and `.DS_Store`, initialized local `main` branch, and attempted push to `origin`.
+- **Actions:** Inspected git configuration and remote (`git ls-remote`), verified `.gitignore` excludes `node_modules/`, `.next/`, `.env*`, `*.log`, and `.DS_Store`, initialized local `main` branch, committed `54` files (`a1cda3a`), and pushed to `origin/main`.
+
+### 6. Follow-up: Vercel & Supabase Deployment Setup (22:36–22:50 IST)
+
+- **User Follow-ups:**
+  - `to deploy it on vercel, take my login`
+  - `this is error showing` (screenshot of `my-circle-nine.vercel.app` returning `500 FUNCTION_INVOCATION_FAILED`)
+  - `i have submit for both vercel and supabase code. now push it on vercel and make sure to do a proper live link`
+- **Root Cause Diagnosed (via Vercel MCP `get_project` & `get_runtime_logs`):**
+  - Vercel had auto-detected `framework: "express"` at the repository root and deployed `apps/api/src/server.js`, crashing with `Error: JWT_SECRET environment variable is required in production.` while `apps/web` was not being served.
+- **Changes Applied:**
+  - Provisioned/verified Supabase project `my-circle` (`cfbgdcfxarkhhkunosgf`, `ap-south-1`, PostgreSQL 17.12) and applied `create_my_circle_schema` migration (`users`, `relationships`, `activities`).
+  - Added root `vercel.json` using Vercel Services (`frontend` -> `apps/web`, `backend` -> `apps/api` via `src/vercel.js`) with `/api/(.*)` routed to `backend` and `/(.*)` routed to `frontend`.
+  - Updated `apps/api/src/config/env.js` and `apps/api/src/db/pool.js` to support Vercel proxy headers (`TRUST_PROXY=1`), `VERCEL_URL` / `VERCEL_PROJECT_PRODUCTION_URL` CORS origins, serverless pool sizing, and managed Postgres TLS detection.
+  - Re-ran backend tests (5/5 passed), `src/vercel.js` load check, frontend unit tests (2/2 passed), and `next build` (10/10 static routes).
 
 ## Summary of Time Spent
 
 - **Start:** `2026-12-02 15:33:37 IST`
-- **End:** `2026-12-02 15:48:30 IST`
-- **Measured Elapsed Time:** ~15 minutes
+- **Active Build & Deploy Sessions:** ~22 minutes total (~15 min initial build + git push; ~7 min Vercel & Supabase configuration)
 
 

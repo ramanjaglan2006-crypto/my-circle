@@ -226,9 +226,26 @@ Base path: `/api`
 
 ## Deployment Guidance
 
+### Option A: Single Vercel Project (Vercel Services, Beta) + Supabase PostgreSQL
+
+The repository includes a root [vercel.json](vercel.json) configured for **Vercel Services** (`apps/web` frontend at `/*` and `apps/api/src/vercel.js` backend at `/api/*`):
+
+1. **PostgreSQL (Supabase or managed Postgres):** Provision a PostgreSQL 13+ database and apply `apps/api/src/db/schema.sql` (e.g., via `npm run db:migrate` or Supabase migration).
+2. **Vercel Project Settings:**
+   - Leave **Root Directory** at the repository root (`.`) and set **Framework Preset** to **Services** (or let `vercel.json` configure it).
+   - Set environment variables:
+     - `DATABASE_URL` (use the IPv4 Session/Transaction pooler connection string when connecting from Vercel Functions to Supabase)
+     - `DATABASE_SSL=true`
+     - `JWT_SECRET` (at least 32 random characters)
+     - `CORS_ORIGIN=https://<your-vercel-domain>`
+     - `NEXT_PUBLIC_API_URL=/api`
+     - `TRUST_PROXY=1`
+
+### Option B: Separate Hosting for Frontend and Backend
+
 1. **PostgreSQL:** Provision a managed PostgreSQL 13+ database and run `npm run db:migrate` from `apps/api` with `DATABASE_URL` set.
 2. **Backend (`apps/api`):** Deploy to Node hosting (Render, Railway, Fly.io, etc.) with `NODE_ENV=production`, a strong `JWT_SECRET` (`>= 32` chars), `DATABASE_URL`, `DATABASE_SSL=true` (if required by your provider), `CORS_ORIGIN` set to your deployed frontend origin, and `TRUST_PROXY=1` if behind a reverse proxy.
-3. **Frontend (`apps/web`):** Deploy to Vercel or Node hosting with `NEXT_PUBLIC_API_URL` pointing to your deployed API base URL (e.g., `https://api.example.com/api`).
+3. **Frontend (`apps/web`):** Deploy to Vercel (with Root Directory set to `apps/web`) with `NEXT_PUBLIC_API_URL` pointing to your deployed API base URL (e.g., `https://api.example.com/api`).
 
 ---
 

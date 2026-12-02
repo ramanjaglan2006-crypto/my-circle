@@ -5,25 +5,37 @@ const env = require('../config/env');
  * Creates a database helper wrapping either a real pg.Pool or a compatible pool/client adapter.
  */
 function createDb(customPool = null) {
+  const hasConnectionString = Boolean(env.databaseUrl);
   const pool =
     customPool ||
-    new Pool({
-      connectionString: env.databaseUrl || undefined,
-      ssl: env.databaseSsl ? { rejectUnauthorized: false } : false,
-      max: 15,
-      idleTimeoutMillis: 30000,
-      connectionTimeoutMillis: 5000,
-    });
+    (hasConnectionString
+      ? new Pool({
+          connectionString: env.databaseUrl,
+          ssl: env.databaseSsl ? { rejectUnauthorized: false } : false,
+          max: env.isVercel ? 5 : 15,
+          idleTimeoutMillis: 30000,
+          connectionTimeoutMillis: 8000,
+        })
+      : null);
+
+  function ensurePool() {
+    if (!pool) {
+      const err = new Error('DATABASE_URL is not configured.');
+      err.code = 'DATABASE_NOT_CONFIGURED';
+      throw err;
+    }
+    return pool;
+  }
 
   async function query(text, params = []) {
-    return pool.query(text, params);
+    return ensurePool().query(text, params);
   }
 
   /**
    * Executes callback inside an ACID PostgreSQL transaction.
    */
   async function withTransaction(fn) {
-    const client = await pool.connect();
+    const client = await ensurePool().connect();
     try {
       await client.query('BEGIN');
       const result = await fn(client);
@@ -42,11 +54,11 @@ function createDb(customPool = null) {
   }
 
   async function healthCheck() {
-    await pool.query('SELECT 1');
+    await ensurePool().query('SELECT 1');
   }
 
   async function close() {
-    if (typeof pool.end === 'function') {
+    if (pool && typeof pool.end === 'function') {
       await pool.end();
     }
   }

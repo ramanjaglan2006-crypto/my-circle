@@ -84,10 +84,15 @@ This file tracks AI-assisted engineering work for **My Circle** chronologically,
   - Added root `vercel.json` using Vercel Services (`frontend` -> `apps/web`, `backend` -> `apps/api` via `src/vercel.js`) with `/api/(.*)` routed to `backend` and `/(.*)` routed to `frontend`.
   - Updated `apps/api/src/config/env.js` and `apps/api/src/db/pool.js` to support Vercel proxy headers (`TRUST_PROXY=1`), `VERCEL_URL` / `VERCEL_PROJECT_PRODUCTION_URL` CORS origins, serverless pool sizing, and managed Postgres TLS detection.
   - Re-ran backend tests (5/5 passed), `src/vercel.js` load check, frontend unit tests (2/2 passed), and `next build` (10/10 static routes).
+  - Updated Vercel project `prj_xYFMPbVR2Cm00h1SNVu1Bmm4h2H9` (`framework: "services"`, `rootDirectory: null`), added env vars (`NEXT_PUBLIC_API_URL`, `CORS_ORIGIN`, `DATABASE_SSL`, `TRUST_PROXY`, `JWT_SECRET`), and deployed commit `5a73db4` (`dpl_4spDtsXHVurBjvxARbemwAemG7hb` -> `READY`).
+  - Verified live endpoints via Vercel MCP `web_fetch_vercel_url`:
+    - `GET https://my-circle-nine.vercel.app/` -> `200 OK`
+    - `GET https://my-circle-nine.vercel.app/api/health/live` -> `200 OK`
+    - `GET https://my-circle-nine.vercel.app/api/health` -> `503 Service Unavailable` (`database: "disconnected"` until `DATABASE_URL` from Supabase Dashboard is added to Vercel env vars, since Supabase MCP does not expose the Postgres password).
 
 ## Summary of Time Spent
 
 - **Start:** `2026-12-02 15:33:37 IST`
-- **Active Build & Deploy Sessions:** ~22 minutes total (~15 min initial build + git push; ~7 min Vercel & Supabase configuration)
+- **Active Build & Deploy Sessions:** ~25 minutes total (~15 min initial build + git push; ~10 min Vercel Services & Supabase setup)
 
 
